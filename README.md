@@ -1,182 +1,104 @@
-# Internal Task Tracker
+<p align="center">
+  <img src="docs/presentation/cover.webp" width="1120" alt="Internal Task Tracker — управление проектами и задачами команды">
+</p>
 
-Корпоративный таск-трекер по заданию 2: проекты, Kanban-доски, задачи, совместная работа и аналитика.
-Бэкенд работает с PostgreSQL. Добавлена первая поставка Vue-интерфейса: сессия, проекты и просмотр досок.
+<p align="center">
+  <strong>Vue 3 · TypeScript &nbsp; / &nbsp; FastAPI · Python 3.13 &nbsp; / &nbsp; PostgreSQL 18</strong>
+</p>
 
-## Что реализовано
+<p align="center">
+  <a href="#быстрый-запуск">Быстрый запуск</a> &nbsp; · &nbsp;
+  <a href="#возможности">Возможности</a> &nbsp; · &nbsp;
+  <a href="#архитектура">Архитектура</a> &nbsp; · &nbsp;
+  <a href="#итоговая-презентация">Презентация</a>
+</p>
 
-- Регистрация, вход и выход; JWT в HttpOnly cookie, серверные сессии, CSRF и ограничение неудачных входов.
-- Глобальные роли admin / pm / developer, членство в проекте и передача владения.
-- Проекты, участники, доски, колонки и теги с проверкой прав на сервере.
-- Все поля задачи, назначение исполнителя, мягкое удаление, комментарии и неизменяемая история.
-- Атомарный порядок карточек и защита от потери параллельных изменений через `expected_version`.
-- Совместные фильтры по исполнителю, тегам, сроку, приоритету, колонкам и тексту.
-- WebSocket-уведомления после сохранения, heartbeat, отзыв доступа и восстановление по снимку доски.
-- Аналитика текущих колонок и первых завершений задач с учетом часового пояса проекта.
-- Миграции, демоданные, OpenAPI, автоматические тесты PostgreSQL, конфигурация Docker Compose и CI.
+**Internal Task Tracker** — учебное веб-приложение для командной работы. В проекте можно создать несколько Kanban-досок, назначать задачи участникам, обсуждать правки в карточках и отслеживать прогресс по доскам.
 
-Состояние проверок и ограничения фиксируются в [отчете о проверке](docs/reports/verification.md).
-Наличие конфигурации CI само по себе не означает, что workflow уже выполнен на GitHub.
+| Kanban-доска | Аналитика проекта |
+| :---: | :---: |
+| <img src="docs/presentation/kanban.webp" width="540" alt="Kanban-доска проекта «Разработка продукта»"> | <img src="docs/presentation/analytics.webp" width="540" alt="Распределение задач по колонкам и показатели за выбранный период"> |
 
-## Документы команды
+## Возможности
 
-| Документ                                       | Для чего нужен                                         |
-| ---------------------------------------------- | ------------------------------------------------------ |
-| [product_spec.md](product_spec.md)             | Единый контракт продукта, API, прав и приемки          |
-| [TEAM_ROADMAP.md](TEAM_ROADMAP.md)             | Задачи, зависимости и критерии готовности команды      |
-| [Текущее состояние](docs/team-progress.md)     | Что проверено на серверном этапе и что делать дальше   |
-| [CLAUDE.md](CLAUDE.md)                         | Общие правила работы в репозитории                     |
-| [Архитектура](docs/architecture.md)            | Слои приложения, схема БД и причины решений            |
-| [Отчет по бэкенду](docs/reports/backend.md)    | Подробное объяснение серверной логики и ее проверки    |
-| [Отчет по БД](docs/reports/database.md)        | Миграции, связи, ограничения, роли подключения         |
-| [Эксплуатация](docs/operations.md)             | Запуск, конфигурация, диагностика и сохранность данных |
-| [Передача фронтенду](docs/frontend-handoff.md) | Практический порядок подключения Vue к API             |
-| [План сдачи](course_delivery_plan.md)          | Пять мини-отчетов и защита                             |
+| Раздел | Что можно сделать |
+| --- | --- |
+| **Проекты и команды** | Создавать проекты и доски, управлять участниками и назначать роли. |
+| **Kanban** | Переносить карточки между колонками мышью или через диалог. Искать задачи и фильтровать их по исполнителю, тегам, сроку и приоритету. |
+| **Совместная работа** | Писать комментарии, просматривать историю задачи и открывать её по прямой ссылке. Изменения приходят на открытые доски через WebSocket. |
+| **Аналитика** | Смотреть распределение задач по колонкам на текущий момент и первые завершения за 7 дней, 30 дней или всё время. |
 
-## Стек
+## Быстрый запуск
 
-Python 3.13, FastAPI, Pydantic 2, SQLAlchemy 2 async, asyncpg, Alembic, PostgreSQL 18,
-PyJWT, pwdlib/Argon2id. Проверки: pytest, HTTPX, Ruff и mypy.
-Точные версии Python и всех библиотек закреплены в `backend/.python-version` и `backend/uv.lock`.
-
-## Быстрый запуск через Docker
-
-Нужны Git, uv и запущенный Docker Desktop с Linux-контейнерами. Команды подходят для PowerShell и терминала macOS.
+Понадобятся Git, [uv](https://docs.astral.sh/uv/) и запущенный Docker с Compose v2.
 
 ```sh
-cd backend
+git clone https://github.com/MaximaRasskazov/internal-task-tracker.git
+cd internal-task-tracker/backend
 uv sync --frozen
 uv run python -m app.cli.init_env
 cd ..
-docker compose config --quiet
-docker compose up --build --wait backend
+docker compose --profile web up --build --wait
 docker compose run --rm seed
 ```
 
-`init_env` создает локальные случайные секреты и сохраняет существующий `.env` без изменений.
-Compose ожидает готовность PostgreSQL, запускает миграции отдельным процессом и затем поднимает API.
+| Что открыть | Адрес |
+| --- | --- |
+| Приложение | [localhost:8080](http://localhost:8080) |
+| Swagger UI | [localhost:8000/docs](http://localhost:8000/docs) |
+| Готовность API и БД | [localhost:8000/api/v1/health/ready](http://localhost:8000/api/v1/health/ready) |
 
-- Swagger: [http://localhost:8000/docs](http://localhost:8000/docs).
-- Готовность БД и миграций: [http://localhost:8000/api/v1/health/ready](http://localhost:8000/api/v1/health/ready).
-- Остановка с сохранением БД: `docker compose down`.
+Для первого входа используйте `pm@example.test` и значение `DEMO_PASSWORD` из локального `.env`. Если `.env` уже был создан, убедитесь, что в `ALLOWED_ORIGINS` есть `http://localhost:8080`. Команда `docker compose --profile web down` останавливает сервисы, сохраняя данные БД.
 
-Том `postgres_data` хранит данные между перезапусками. Команда `down --volumes` удаляет том;
-она применяется только к одноразовому окружению CI, а не к рабочей БД команды.
+<details>
+<summary><strong>Режим разработки с Vite</strong></summary>
 
-Если uv на компьютере еще нет, файл окружения можно создать контейнером:
+После создания `.env` запустите API и клиент из корня репозитория.
 
 ```sh
-docker build --target init-env -t itt-init-env ./backend
-docker run --rm --mount "type=bind,source=${PWD},target=/workspace" itt-init-env
 docker compose up --build --wait backend
+docker compose run --rm seed
+cd frontend
+npm ci
+npm run dev
 ```
 
-## Локальный запуск без Docker
+Для этого режима нужен Node.js 24. Клиент доступен на [localhost:5173](http://localhost:5173). Запуск API без Docker, создание первого администратора и работа с демоданными описаны в [инструкции по эксплуатации](docs/operations.md).
 
-Нужны PostgreSQL 18, Python 3.13 и uv. В PostgreSQL заранее создаются база `tracker`,
-ее владелец `tracker_owner` и ограниченный пользователь `tracker`; порядок описан в
-[эксплуатации](docs/operations.md). Локальное окружение использует `127.0.0.1:5433`.
+</details>
 
-```sh
-cd backend
-uv sync --frozen
-uv run python -m app.cli.init_env
-uv run alembic upgrade head
-uv run python -m app.cli.seed
-uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1 --no-access-log
+## Архитектура
+
+```mermaid
+flowchart LR
+    Vue["Vue 3 · TypeScript"] -->|REST| API["FastAPI"]
+    API -->|WebSocket| Vue
+    API --> Services["Права · операции · аудит"]
+    Services --> DB[("PostgreSQL 18")]
 ```
 
-Для точного воспроизведения учебных сроков seed принимает `--reference-date 2026-09-11`.
-Повторный запуск не дублирует данные и не сбрасывает существующие пароли.
+**Права.** Сервер проверяет глобальную роль и доступ к проекту. Сессия использует HttpOnly cookie. Запросы, меняющие данные, требуют CSRF-токен.
 
-## Первый вход и проверка через Swagger
+**Согласованность.** Если два участника меняют одну задачу, сервер принимает сохранение с актуальной версией. Устаревший запрос получает `409 Conflict`. Успешная запись задачи и событие аудита сохраняются в одной транзакции.
 
-1. Открыть `/docs`, выполнить `POST /api/v1/auth/login` с `pm@example.test`
-   и значением `DEMO_PASSWORD` из локального `.env`.
-2. Браузер сохранит HttpOnly cookie. Из JSON-ответа скопировать `csrf_token`.
-3. Для операций изменения вставлять этот токен в поле `X-CSRF-Token` в Swagger.
-4. Получить проекты, открыть доску, создать или изменить задачу.
-5. Выполнить `/auth/logout` с CSRF-токеном. Повторное использование этой сессии вернет 401.
+**Данные.** Основная цепочка связей — проект, доска, колонка, задача. Миграции Alembic версионируют схему. Клиентские типы генерируются из OpenAPI.
 
-Swagger в браузере сам отправляет Origin. В Postman и других HTTP-клиентах для write-запросов
-нужно явно установить `Origin: http://localhost:8000`, для JSON-тела — `Content-Type: application/json`.
-Отсутствие Origin намеренно отклоняется. Вход возвращает CSRF-токен, но не JWT.
+## Проверки и документация
 
-Учебные пользователи: `admin@example.test`, `pm@example.test`, `dev-a@example.test`,
-`dev-b@example.test`, `outsider@example.test`, `pm-private@example.test`.
-У последних двух нет доступа к проекту TEAM. Пароль хранится только в `.env`.
+| Материал | Что внутри |
+| --- | --- |
+| [Спецификация](product_spec.md) | Требования, модель прав, контракт API и критерии приёмки. |
+| [Архитектура](docs/architecture.md) · [OpenAPI](docs/api/openapi.json) | Модель данных, серверные компоненты и схемы запросов. |
+| [Эксплуатация](docs/operations.md) · [Запуск фронтенда](frontend/README.md) | Запуск, конфигурация и проверки клиента. |
+| [Отчёт о проверке](docs/reports/verification.md) · [Отчёт фронтенда](docs/reports/frontend.md) | Выполненные сценарии и ограничения. |
+| [Workflow бэкенда](.github/workflows/backend.yml) · [Workflow фронтенда](.github/workflows/frontend.yml) | Автоматические проверки Python, TypeScript, тесты и сборка. |
 
-Для первого администратора без демоданных используются переменные
-`BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_NAME`, `BOOTSTRAP_ADMIN_PASSWORD` и команда:
+## Итоговая презентация
 
-```sh
-uv run python -m app.cli.bootstrap_admin
-```
+Десять слайдов о функциях трекера, архитектуре, модели данных и результатах проверки.
 
-## Проверки перед коммитом
+**[Открыть PDF](docs/presentation/internal-task-tracker.pdf)** &nbsp; · &nbsp; **[Скачать HTML-презентацию](https://github.com/MaximaRasskazov/internal-task-tracker/raw/refs/heads/release/docs/presentation/internal-task-tracker.html)**
 
-Из `backend`:
+HTML открывается в браузере офлайн. Для показа используйте полноэкранный режим и клавиши со стрелками.
 
-```sh
-uv run ruff check .
-uv run ruff format --check .
-uv run mypy app
-uv run pytest -m "not integration"
-uv run python -m app.cli.export_openapi --check
-```
-
-Для интеграции заранее нужна отдельная БД `tracker_test` с теми же владельцем и runtime-ролью.
-Из корня:
-
-```sh
-python scripts/test-backend.py --integration
-```
-
-Скрипт читает локальное окружение, подставляет отдельную БД с суффиксом `_test` и не выводит
-секреты. Можно явно задать `TEST_DATABASE_URL` и `TEST_MIGRATION_DATABASE_URL`.
-Тесты очищают только проверенную тестовую БД. Не запускать параллельные независимые наборы
-против одной тестовой БД; фикстуры дополнительно сериализуют очистку advisory lock.
-
-После изменения публичных DTO нужно выполнить `uv run python -m app.cli.export_openapi`
-и включить обновленный `docs/api/openapi.json` в тот же коммит.
-
-## Структура
-
-```text
-backend/
-  app/
-    api/           HTTP-маршруты, сессия запроса, WebSocket
-    cli/           init_env, bootstrap_admin, seed, export_openapi
-    core/          настройки, ошибки, логирование, криптография
-    db/            модели, подключения, согласованное чтение
-    schemas/       входные и выходные DTO
-    services/      права, транзакции, представления, события, аналитика
-    main.py        сборка приложения и жизненный цикл
-  migrations/      версия схемы, ограничения, права runtime-роли
-  tests/           unit и интеграционные сценарии PostgreSQL
-infra/postgres/    первоначальное создание runtime-роли в контейнере
-scripts/           запуск проверок без вывода секретов
-docs/              контракт, архитектура, инструкции и отчеты
-.github/workflows/ автоматические проверки и контейнерный smoke test
-compose.yaml       PostgreSQL → миграции → FastAPI
-compose.dev.yaml   необязательный доступ к Docker-БД с хоста
-```
-
-## Совместная работа
-
-Функции разрабатываются в отдельных ветках; коммит описывает поведение и причину изменения.
-Изменения API включают DTO, тесты и OpenAPI. Миграции, lockfile и общие маршруты имеют
-одного текущего владельца изменения. Перед слиянием другой участник проверяет код и
-сценарий на своей машине. Подробные роли и карточки находятся в `TEAM_ROADMAP.md`.
-
-## Vue-интерфейс
-
-В `frontend/` добавлены вход, регистрация, проекты, создание проектов/досок,
-участники, Kanban и создание/редактирование/удаление задач. Запуск и приемка: [frontend/README.md](frontend/README.md).
-Нужен Node.js 24; из `frontend` выполнить `npm ci`, затем `npm run dev`.
-API запускается отдельно по инструкции выше. Интерфейс доступен на http://localhost:5173.
-Добавлены комментарии, история изменений и управление тегами. Добавлена WebSocket-синхронизация с восстановлением связи и защитой черновиков. Добавлены DnD и доступный выбор положения задачи через диалог. Добавлены серверные фильтры и поиск с URL-состоянием. Добавлены настройки проектов/досок, управление участниками и ролями пользователей. Добавлена аналитика проекта: распределение по колонкам и первые завершения за период.
-Статус проверки: [отчет фронтенда](docs/reports/frontend.md).
-
-
-Для запуска собранного клиента вместе с API используйте из корня `docker compose --profile web up -d --build`; приложение открывается на http://localhost:8080. В локальном `.env` добавьте этот адрес в ALLOWED_ORIGINS. Подробности обоих режимов запуска — в [frontend/README.md](frontend/README.md). Контейнерный запуск подготовлен, но в этой сессии не выполнялся.
+**Команда** — Максим Рассказов, Саян Исмагулов, Мария Долматова, Виталий Казаков.
