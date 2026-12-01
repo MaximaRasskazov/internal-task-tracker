@@ -9,8 +9,7 @@
 <p align="center">
   <a href="#быстрый-запуск">Быстрый запуск</a> &nbsp; · &nbsp;
   <a href="#возможности">Возможности</a> &nbsp; · &nbsp;
-  <a href="#архитектура">Архитектура</a> &nbsp; · &nbsp;
-  <a href="#итоговая-презентация">Презентация</a>
+  <a href="#архитектура">Архитектура</a>
 </p>
 
 **Internal Task Tracker** — учебное веб-приложение для командной работы. В проекте можно создать несколько Kanban-досок, назначать задачи участникам, обсуждать правки в карточках и отслеживать прогресс по доскам.
@@ -92,13 +91,5 @@ flowchart LR
 | [Эксплуатация](docs/operations.md) · [Запуск фронтенда](frontend/README.md) | Запуск, конфигурация и проверки клиента. |
 | [Отчёт о проверке](docs/reports/verification.md) · [Отчёт фронтенда](docs/reports/frontend.md) | Выполненные сценарии и ограничения. |
 | [Workflow бэкенда](.github/workflows/backend.yml) · [Workflow фронтенда](.github/workflows/frontend.yml) | Автоматические проверки Python, TypeScript, тесты и сборка. |
-
-## Итоговая презентация
-
-Десять слайдов о функциях трекера, архитектуре, модели данных и результатах проверки.
-
-**[Открыть PDF](docs/presentation/internal-task-tracker.pdf)** &nbsp; · &nbsp; **[Скачать HTML-презентацию](https://github.com/MaximaRasskazov/internal-task-tracker/raw/refs/heads/release/docs/presentation/internal-task-tracker.html)**
-
-HTML открывается в браузере офлайн. Для показа используйте полноэкранный режим и клавиши со стрелками.
 
 **Команда** — Максим Рассказов, Саян Исмагулов, Мария Долматова, Виталий Казаков.
